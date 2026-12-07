@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@croct/plug": "^0.25.0",
-    "@croct/sdk": "^0.22.0"
+    "@croct/sdk": "^0.23.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
