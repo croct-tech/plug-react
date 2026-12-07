@@ -78,6 +78,31 @@ describe('<CroctProvider />', () => {
         expect(croct.plug).toHaveBeenNthCalledWith(2, options);
     });
 
+    it('should provide the same Plug across renders', () => {
+        const plugs: Array<Plug | undefined> = [];
+
+        const callback = jest.fn((context: {plug: Plug} | null) => {
+            plugs.push(context?.plug);
+
+            return 'foo';
+        });
+
+        const {rerender} = render(
+            <CroctProvider appId="00000000-0000-0000-0000-000000000000">
+                <CroctContext.Consumer>{callback}</CroctContext.Consumer>
+            </CroctProvider>,
+        );
+
+        rerender(
+            <CroctProvider appId="00000000-0000-0000-0000-000000000000">
+                <CroctContext.Consumer>{callback}</CroctContext.Consumer>
+            </CroctProvider>,
+        );
+
+        expect(plugs).toHaveLength(2);
+        expect(plugs[0]).toBe(plugs[1]);
+    });
+
     it('should unplug on unmount', () => {
         const {unmount} = render(<CroctProvider appId="00000000-0000-0000-0000-000000000000" />);
 

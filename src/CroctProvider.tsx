@@ -31,25 +31,30 @@ export const CroctProvider: FunctionComponent<CroctProviderProps> = (props): Rea
     }
 
     const context = useMemo(
-        () => ({
-            get plug(): Plug {
-                if (!croct.initialized) {
-                    croct.plug(baseConfiguration.current);
-                }
+        () => {
+            // Created once, so every access gives the same reference, which hooks can depend on
+            const plug = new Proxy(croct, {
+                get: function getProperty(target, property: keyof Plug): any {
+                    if (property === 'plug') {
+                        return (options: Configuration): void => {
+                            target.plug({...baseConfiguration.current, ...options});
+                        };
+                    }
 
-                return new Proxy(croct, {
-                    get: function getProperty(target, property: keyof Plug): any {
-                        if (property === 'plug') {
-                            return (options: Configuration): void => {
-                                target.plug({...baseConfiguration.current, ...options});
-                            };
-                        }
+                    return target[property];
+                },
+            });
 
-                        return target[property];
-                    },
-                });
-            },
-        }),
+            return {
+                get plug(): Plug {
+                    if (!croct.initialized) {
+                        croct.plug(baseConfiguration.current);
+                    }
+
+                    return plug;
+                },
+            };
+        },
         [baseConfiguration],
     );
 
